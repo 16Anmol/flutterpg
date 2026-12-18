@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "756869712541",
+    "project_id": "lexnland-2f518",
+    "storage_bucket": "lexnland-2f518.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:756869712541:android:bbb62044061ace0be4a274",
+        "android_client_info": {
+          "package_name": "com.lexnland.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "756869712541-kff40evcgn3jnqonk7kv99j5jk2vt982.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.lexnland.app",
+            "certificate_hash": "c48faa93267feee3685be6995f374e90b4a7cd5d"
+          }
+        },
+        {
+          "client_id": "756869712541-mcvumiqt63ii76s60m21690gm4ena89s.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDBTY9LEYTSpBJv7i9CiMxP26B0Aa2ma0A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "756869712541-mcvumiqt63ii76s60m21690gm4ena89s.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

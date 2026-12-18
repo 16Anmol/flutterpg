@@ -1,0 +1,62 @@
+# Codemagic: build the iOS app on a cloud Mac and send it to TestFlight.
+# No Mac needed. Free tier = 500 macOS minutes / month (a build ≈ 10–15 min).
+#
+# One-time setup (all in a browser on Windows) — see IOS_RELEASE.md:
+#   1. App Store Connect → Users and Access → Integrations → App Store Connect API
+#      → generate a key (role: App Manager). Download the .p8 once.
+#   2. Codemagic → Team/Personal settings → Integrations → Developer Portal
+#      → add that key and name it exactly:  LexNLand ASC
+#   3. Fill APP_STORE_APPLE_ID below (App Store Connect → your app → App
+#      Information → Apple ID, a ~10-digit number).
+#   4. Set API_BASE_URL to the live HTTPS backend (iOS blocks plain http).
+workflows:
+  ios-testflight:
+    name: iOS → TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: LexNLand ASC
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.lexnland.app
+      vars:
+        APP_STORE_APPLE_ID: "0000000000" # ← your app's Apple ID
+        API_BASE_URL: "https://api.lexnland.com/api" # ← your AWS backend
+    scripts:
+      - name: Packages
+        script: flutter pub get
+
+      - name: iOS project setup
+        script: |
+          if [ ! -d ios ]; then
+            flutter create --platforms=ios --org com.lexnland .
+          fi
+          dart run tool/setup_ios.dart
+
+      - name: CocoaPods
+        script: cd ios && pod install --repo-update
+
+      - name: Code signing (automatic, via the API key)
+        script: xcode-project use-profiles
+
+      - name: Build .ipa
+        script: |
+          # Build number must go up every upload; version name comes from pubspec.
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          flutter build ipa --release \
+            --build-number=$((LATEST + 1)) \
+            --dart-define=API_BASE_URL="$API_BASE_URL" \
+            --export-options-plist=/Users/builder/export_options.plist
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
